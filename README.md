@@ -1,5 +1,15 @@
 # OLED SSD1306 (Proxy `oled.h/.c`)
 
+![Visitantes do Projeto](https://visitor-badge.laobi.icu/badge?page_id=rapporttecnologia.oled_ssd1306)
+[![License: CC BY 4.0](https://img.shields.io/badge/License-CC%20BY%204.0-lightgrey.svg)](LICENSE)
+![C++](https://img.shields.io/badge/C%2B%2B-17-blue)
+![Qt](https://img.shields.io/badge/Qt6-Widgets-brightgreen)
+![CMake](https://img.shields.io/badge/CMake-%3E%3D3.16-informational)
+[![Docs](https://img.shields.io/badge/docs-Doxygen-blueviolet)](docs/index.html)
+[![Latest Release](https://img.shields.io/github/v/release/RapportTecnologia/oled_ssd1306?label=version)](https://github.com/RapportTecnologia/oled_ssd1306/releases/latest)
+[![Contributions Welcome](https://img.shields.io/badge/contributions-welcome-success.svg)](#contribuindo)
+
+
 Projeto para uso do display OLED SSD1306 via I2C no Raspberry Pi Pico (ou compatíveis), oferecendo uma camada de alto nível (proxy/fachada) em `oled.h`/`oled.c` sobre o driver de baixo nível em `ssd1306_*`. Essa camada simplifica operações comuns como inicialização, limpeza, desenho de pixels/linhas, e renderização de textos (com alinhamento e fonte grande).
 
 ## Como obter este módulo (via workspace principal)
