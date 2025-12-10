@@ -4,9 +4,10 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include "ssd1306.h"  // Driver header, includes macros and low-level functions
+#include "I2C.hpp"
 
 /** Initialize the OLED display */
-void oled_init(void);
+void oled_init(I2C *i2c);
 
 /** Clear the display buffer and refresh */
 void oled_clear(void);

@@ -1,7 +1,7 @@
-#include <stdio.h>
-#include "pico/stdlib.h"
-#include "hardware/i2c.h"
-#include "OLED_SSD1306/oled.h"
+#include "I2C.hpp"
+#include "oled.h"
+
+static I2C i2c_proxy(i2c1, 14, 15); 
 
 int main() {
     stdio_init_all();
@@ -9,8 +9,12 @@ int main() {
     // Small delay to allow USB CDC to enumerate
     sleep_ms(500);
 
-    // Initialize OLED (configures I2C1 on pins defined in oled.h)
-    oled_init();
+    // Inicializa o proxy do i2c
+    i2c_proxy.begin();
+    i2c_proxy.setClock(400000);
+
+    // Initialize OLED
+    oled_init(&i2c_proxy);
 
     // Draw some primitives
     oled_clear();

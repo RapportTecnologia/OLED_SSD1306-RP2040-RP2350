@@ -1,0 +1,6 @@
+[submodule "I2C_Proxy"]
+	path = I2C_Proxy
+	url = git@github.com:ArvoreDosSaberes/I2C_Proxy.git
+[submodule "log_vt100"]
+	path = log_vt100
+	url = git@github.com:ArvoreDosSaberes/microcontroler_log_vt100.git

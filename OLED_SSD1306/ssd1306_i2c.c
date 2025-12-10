@@ -7,10 +7,28 @@
 #include "pico/stdlib.h"
 #include "pico/platform.h"
 #include "pico/binary_info.h"
-#include "hardware/i2c.h"
 #include "ssd1306_font.h"
 #include "big_font.h"
 #include "ssd1306_i2c.h"
+#include "I2C.hpp"
+
+static I2C *i2c_proxy = NULL;
+
+static inline void i2cproxy_write_bytes(uint8_t address, const uint8_t *data, size_t length) {
+    if (!i2c_proxy) {
+        return;
+    }
+
+    if (length && data) {
+        //i2c_write_blocking(i2c_proxy->getI2CPort(), address, data, length, false);
+        i2c_proxy->beginTransmission(address);
+        i2c_proxy->write(data, length);
+        uint8_t status = i2c_proxy->endTransmission();
+        printf("[SSD1306] I2C write addr=0x%02X len=%d status=%d\n\r",
+             address, (int)length, status);
+    }
+    
+}
 
 // Calcular quanto do buffer será destinado à área de renderização
 void calculate_render_area_buffer_length(struct render_area *area) {
@@ -20,7 +38,7 @@ void calculate_render_area_buffer_length(struct render_area *area) {
 // Processo de escrita do i2c espera um byte de controle, seguido por dados
 void ssd1306_send_command(uint8_t command) {
     uint8_t buffer[2] = {0x80, command};
-    i2c_write_blocking(i2c1, ssd1306_i2c_address, buffer, 2, false);
+    i2cproxy_write_bytes(ssd1306_i2c_address, buffer, 2);
 }
 
 // Envia uma lista de comandos ao hardware
@@ -32,18 +50,19 @@ void ssd1306_send_command_list(uint8_t *ssd, int number) {
 
 // Copia buffer de referência num novo buffer, a fim de adicionar o byte de controle desde o início
 void ssd1306_send_buffer(uint8_t ssd[], int buffer_length) {
-    uint8_t *temp_buffer = malloc(buffer_length + 1);
+    uint8_t *temp_buffer = (uint8_t *)malloc((size_t)buffer_length + 1U);
 
     temp_buffer[0] = 0x40;
     memcpy(temp_buffer + 1, ssd, buffer_length);
 
-    i2c_write_blocking(i2c1, ssd1306_i2c_address, temp_buffer, buffer_length + 1, false);
+    i2cproxy_write_bytes(ssd1306_i2c_address, temp_buffer, buffer_length + 1);
 
     free(temp_buffer);
 }
 
 // Cria a lista de comandos (com base nos endereços definidos em ssd1306_i2c.h) para a inicialização do display
-void ssd1306_init() {
+void ssd1306_init(I2C *i2c) {
+    i2c_proxy = i2c;
     uint8_t commands[] = {
         ssd1306_set_display, ssd1306_set_memory_mode, 0x00,
         ssd1306_set_display_start_line, ssd1306_set_segment_remap | 0x01, 
@@ -71,8 +90,8 @@ void ssd1306_init() {
 // Cria a lista de comandos para configurar o scrolling
 void ssd1306_scroll(bool set) {
     uint8_t commands[] = {
-        ssd1306_set_horizontal_scroll | 0x00, 0x00, 0x00, 0x00, 0x03,
-        0x00, 0xFF, ssd1306_set_scroll | (set ? 0x01 : 0)
+        (uint8_t)(ssd1306_set_horizontal_scroll | 0x00), 0x00, 0x00, 0x00, 0x03,
+        0x00, 0xFF, (uint8_t)(ssd1306_set_scroll | (set ? 0x01 : 0))
     };
 
     ssd1306_send_command_list(commands, count_of(commands));
@@ -206,8 +225,7 @@ void ssd1306_draw_big_char(uint8_t *ssd, int16_t x, int16_t y, uint8_t character
 // Comando de configuração com base na estrutura ssd1306_t
 void ssd1306_command(ssd1306_t *ssd, uint8_t command) {
   ssd->port_buffer[1] = command;
-  i2c_write_blocking(
-	ssd->i2c_port, ssd->address, ssd->port_buffer, 2, false );
+  i2cproxy_write_bytes(ssd->address, ssd->port_buffer, 2);
 }
 
 // Função de configuração do display para o caso do bitmap
@@ -240,14 +258,14 @@ void ssd1306_config(ssd1306_t *ssd) {
 }
 
 // Inicializa o display para o caso de exibição de bitmap
-void ssd1306_init_bm(ssd1306_t *ssd, uint8_t width, uint8_t height, bool external_vcc, uint8_t address, i2c_inst_t *i2c) {
+void ssd1306_init_bm(ssd1306_t *ssd, uint8_t width, uint8_t height, bool external_vcc, uint8_t address, I2C *i2c) {
+    i2c_proxy = i2c;
     ssd->width = width;
     ssd->height = height;
     ssd->pages = height / 8U;
     ssd->address = address;
-    ssd->i2c_port = i2c;
     ssd->bufsize = ssd->pages * ssd->width + 1;
-    ssd->ram_buffer = calloc(ssd->bufsize, sizeof(uint8_t));
+    ssd->ram_buffer = (uint8_t *)calloc((size_t)ssd->bufsize, sizeof(uint8_t));
     ssd->ram_buffer[0] = 0x40;
     ssd->port_buffer[0] = 0x80;
 }
@@ -260,8 +278,7 @@ void ssd1306_send_data(ssd1306_t *ssd) {
     ssd1306_command(ssd, ssd1306_set_page_address);
     ssd1306_command(ssd, 0);
     ssd1306_command(ssd, ssd->pages - 1);
-    i2c_write_blocking(
-    ssd->i2c_port, ssd->address, ssd->ram_buffer, ssd->bufsize, false );
+    i2cproxy_write_bytes(ssd->address, ssd->ram_buffer, ssd->bufsize);
 }
 
 // Desenha o bitmap (a ser fornecido em display_oled.c) no display

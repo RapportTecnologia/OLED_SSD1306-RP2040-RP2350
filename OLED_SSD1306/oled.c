@@ -2,6 +2,7 @@
 #include "ssd1306.h"
 #include <string.h>
 #include <stdlib.h>
+#include "I2C.hpp"
 #include "big_font.h"
 
 // Internal buffer and render area
@@ -22,16 +23,10 @@ typedef struct {
 
 static text_line_t text_buffer[max_text_lines];
 
-void oled_init(void) {
-    // Initialize I2C pins and bus is done by ssd1306_i2c.h includes
-    i2c_init(i2c1, ssd1306_i2c_clock * 1000);
-    gpio_set_function(I2C_SDA, GPIO_FUNC_I2C);
-    gpio_set_function(I2C_SCL, GPIO_FUNC_I2C);
-    gpio_pull_up(I2C_SDA);
-    gpio_pull_up(I2C_SCL);
+void oled_init(I2C *i2c) {
 
     calculate_render_area_buffer_length(&area);
-    ssd1306_init();
+    ssd1306_init(i2c);
     memset(ssd_buffer, 0, ssd1306_buffer_length);
     render_on_display(ssd_buffer, &area);
 }

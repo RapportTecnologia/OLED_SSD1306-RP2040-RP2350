@@ -3,9 +3,8 @@
 
 #include <stdlib.h>
 #include <stdbool.h>
-#include "pico/stdlib.h"
-#include "pico/platform.h"
-#include "hardware/i2c.h"
+
+
 
 // Fallbacks for IDEs without full Pico headers context
 #ifndef _u
@@ -104,6 +103,7 @@ void ssd1306_draw_big_char(uint8_t *ssd, int16_t x, int16_t y, uint8_t character
 #define ssd1306_write_mode _u(0xFE)
 #define ssd1306_read_mode _u(0xFF)
 
+extern "C" {
 struct render_area {
     uint8_t start_column;
     uint8_t end_column;
@@ -115,11 +115,11 @@ struct render_area {
 
 typedef struct {
   uint8_t width, height, pages, address;
-  i2c_inst_t * i2c_port;
   bool external_vcc;
   uint8_t *ram_buffer;
   size_t bufsize;
   uint8_t port_buffer[2];
 } ssd1306_t;
 
+}
 #endif // ssd1306_i2c_h

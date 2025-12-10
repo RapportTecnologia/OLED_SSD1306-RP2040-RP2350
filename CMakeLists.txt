@@ -12,7 +12,7 @@ if (EXISTS ${picoVscode})
     include(${picoVscode})
 endif()
 # ====================================================================================
-set(PICO_BOARD pico CACHE STRING "Board type")
+set(PICO_BOARD pico_w CACHE STRING "Board type")
 
 cmake_minimum_required(VERSION 3.13)
 
@@ -24,15 +24,22 @@ project(oled_ssd1306_example C CXX ASM)
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_CXX_STANDARD 17)
 
+set(SSD1306_RESOLUTION "128x32" CACHE STRING "Resolução do display SSD1306 (128x64, 128x32)")
+
 # Initialize the SDK
 pico_sdk_init()
 
+add_subdirectory(log_vt100)
+add_subdirectory(I2C_Proxy)
 add_subdirectory(OLED_SSD1306)
 
 # Example executable
 add_executable(oled_example
     main.c
 )
+
+# Compilar main.c como C++ para permitir o uso da classe I2C de I2C.hpp
+set_source_files_properties(main.c PROPERTIES LANGUAGE CXX)
 
 # Includes for the example
 target_include_directories(oled_example PRIVATE
@@ -42,7 +49,7 @@ target_include_directories(oled_example PRIVATE
 # Link against Pico SDK libs
 target_link_libraries(oled_example
     pico_stdlib
-    i2c-proxy
+    i2c_proxy
     oled
 )
 
