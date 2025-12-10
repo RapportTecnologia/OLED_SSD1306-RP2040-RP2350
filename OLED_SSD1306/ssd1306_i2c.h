@@ -15,10 +15,51 @@
 #define count_of(a) (sizeof(a) / sizeof((a)[0]))
 #endif
 
-#define ssd1306_height 64 // Define a altura do display (32 pixels)
-#define ssd1306_width 128 // Define a largura do display (128 pixels)
+// -----------------------------------------------------------------------------
+// Configuração de resolução do display SSD1306
+//
+// A resolução padrão é 128x64. Existem duas formas de configurar:
+//  1) Por modelo, usando uma macro simbólica:
+//       -DSSD1306_RES_128x64  (padrão)
+//       -DSSD1306_RES_128x32
+//  2) Por dimensões explícitas:
+//       -DSSD1306_WIDTH=128 -DSSD1306_HEIGHT=32
+// -----------------------------------------------------------------------------
+
+// Mapeia macros de modelo para largura/altura, se definidas
+#if defined(SSD1306_RES_128x32)
+  #undef SSD1306_WIDTH
+  #undef SSD1306_HEIGHT
+  #define SSD1306_WIDTH 128
+  #define SSD1306_HEIGHT 32
+#elif defined(SSD1306_RES_128x64)
+  #undef SSD1306_WIDTH
+  #undef SSD1306_HEIGHT
+  #define SSD1306_WIDTH 128
+  #define SSD1306_HEIGHT 64
+#endif
+
+// Valores padrão caso nada tenha sido definido
+#ifndef SSD1306_WIDTH
+  #define SSD1306_WIDTH 128
+#endif
+
+#ifndef SSD1306_HEIGHT
+  #define SSD1306_HEIGHT 64
+#endif
+
+#define ssd1306_width  SSD1306_WIDTH   // Largura lógica usada no driver
+#define ssd1306_height SSD1306_HEIGHT  // Altura lógica usada no driver
+
+// Parâmetros usados pelas funções de texto de alto nível
+#ifndef max_text_lines
 #define max_text_lines 8
+#endif
+
+#ifndef max_text_columns
 #define max_text_columns 17
+#endif
+
 #define ssd1306_line_height 8 // Define a altura de uma linha (8 pixels) - 
 
 void ssd1306_draw_string(uint8_t *ssd, int16_t x, int16_t y, char *string);
