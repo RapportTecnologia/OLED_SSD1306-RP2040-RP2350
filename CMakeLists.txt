@@ -27,22 +27,23 @@ set(CMAKE_CXX_STANDARD 17)
 # Initialize the SDK
 pico_sdk_init()
 
+add_subdirectory(OLED_SSD1306)
+
 # Example executable
 add_executable(oled_example
     main.c
-    OLED_SSD1306/oled.c
-    OLED_SSD1306/ssd1306_i2c.c
 )
 
 # Includes for the example
 target_include_directories(oled_example PRIVATE
-    ${CMAKE_CURRENT_LIST_DIR}/OLED_SSD1306
+    ${CMAKE_CURRENT_LIST_DIR}
 )
 
 # Link against Pico SDK libs
 target_link_libraries(oled_example
     pico_stdlib
-    hardware_i2c
+    i2c-proxy
+    oled
 )
 
 # Enable USB stdio, disable UART by default (adjust as needed)
